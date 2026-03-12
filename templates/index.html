@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prism — Power BI Theme Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─────────────────────────────── RESET & ROOT ─────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:          #07070f;
+      --surface:     #0d0d1a;
+      --card:        #131328;
+      --card-border: rgba(99,102,241,0.18);
+      --card-hover:  rgba(99,102,241,0.30);
+      --accent:      #6366f1;
+      --accent-cyan: #06b6d4;
+      --accent-purple: #a78bfa;
+      --accent-glow: rgba(99,102,241,0.35);
+      --text:        #f1f5f9;
+      --text-muted:  #64748b;
+      --text-dim:    #94a3b8;
+      --success:     #10b981;
+      --error:       #ef4444;
+      --warning:     #f59e0b;
+      --radius:      12px;
+      --radius-sm:   8px;
+      --radius-lg:   16px;
+      --transition:  0.15s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─────────────────────────────── SCROLLBAR ────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--surface); }
+    ::-webkit-scrollbar-thumb { background: rgba(99,102,241,0.4); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* ─────────────────────────────── BACKGROUND ───────────────────────────── */
+    .bg-orbs {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .orb {
+      position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+      animation: orb-float 20s ease-in-out infinite;
+    }
+    .orb-1 { width: 600px; height: 600px; background: radial-gradient(circle, #6366f1, transparent); top: -200px; left: -200px; animation-delay: 0s; }
+    .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #06b6d4, transparent); top: 40%; right: -150px; animation-delay: -7s; }
+    .orb-3 { width: 400px; height: 400px; background: radial-gradient(circle, #a78bfa, transparent); bottom: -150px; left: 30%; animation-delay: -14s; }
+
+    @keyframes orb-float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(30px, -30px) scale(1.05); }
+      66%       { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    /* ─────────────────────────────── NAVBAR ───────────────────────────────── */
+    .navbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7,7,15,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(99,102,241,0.12);
+      padding: 0 28px;
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px; font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none;
+    }
+    .nav-logo-icon { filter: drop-shadow(0 0 10px rgba(99,102,241,0.7)); flex-shrink: 0; }
+    .nav-logo-text { display: flex; flex-direction: column; gap: 0; }
+    .nav-logo-name { line-height: 1; background: linear-gradient(135deg, #f1f5f9 30%, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .nav-logo-sub  { font-size: 10px; font-weight: 500; letter-spacing: .06em; color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); line-height: 1.2; }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 40px;
+      padding: 4px;
+    }
+
+    .nav-tab {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px; font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      padding: 7px 18px;
+      border-radius: 36px;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .nav-tab.active {
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 0 16px rgba(99,102,241,0.5);
+    }
+
+    .nav-lang {
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    .lang-btn {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; font-weight: 500;
+      color: var(--text-muted);
+      background: transparent;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all var(--transition);
+      letter-spacing: 0.5px;
+    }
+    .lang-btn:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .lang-btn.active { color: var(--accent-cyan); background: rgba(6,182,212,0.12); }
+
+    /* ─────────────────────────────── MAIN ─────────────────────────────────── */
+    .main { position: relative; z-index: 1; padding: 0 20px 40px; }
+
+    /* ─────────────────────────────── SECTIONS ─────────────────────────────── */
+    .section { display: none; animation: fadeSlideUp 0.4s ease forwards; }
+    .section.active { display: block; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────── HERO ─────────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 40px 20px 28px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      background: rgba(6,182,212,0.1);
+      border: 1px solid rgba(6,182,212,0.2);
+      padding: 5px 14px; border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(28px, 4vw, 42px);
+      font-weight: 700; line-height: 1.15;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #f1f5f9 0%, #a78bfa 50%, #06b6d4 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 15px; color: var(--text-muted); line-height: 1.6;
+    }
+
+    /* ─────────────────────────────── 3-COL GRID ──────────────────────────── */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr 340px;
+      gap: 16px;
+      max-width: 1400px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .theme-grid { grid-template-columns: 280px 1fr; }
+      .json-col { grid-column: 1 / -1; }
+    }
+    @media (max-width: 720px) {
+      .theme-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ─────────────────────────────── CARD ─────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .card:hover { border-color: var(--card-hover); }
+
+    .card-header {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px; font-weight: 600;
+      letter-spacing: 0.3px;
+      color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title .icon { color: var(--accent-cyan); font-size: 14px; }
+    .card-body { padding: 16px 20px; }
+
+    /* ─────────────────────────────── FORM ELEMENTS ────────────────────────── */
+    label.field-label {
+      display: block;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+    }
+    select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    select option { background: #1e1e2e; color: var(--text); }
+
+    .field-group { margin-bottom: 16px; }
+
+    /* ─────────────────────────────── HARMONY BUTTONS ──────────────────────── */
+    .harmony-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .harmony-btn {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      cursor: pointer;
+      transition: all var(--transition);
+      text-align: center;
+    }
+    .harmony-btn:hover { color: var(--text); border-color: rgba(99,102,241,0.3); background: rgba(99,102,241,0.08); }
+    .harmony-btn.active { color: var(--accent-cyan); border-color: var(--accent-cyan); background: rgba(6,182,212,0.1); box-shadow: 0 0 12px rgba(6,182,212,0.2); }
+
+    /* ─────────────────────────────── COLOR PICKER ─────────────────────────── */
+    .color-picker-row {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .color-picker-wrap {
+      position: relative; width: 44px; height: 44px; flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(255,255,255,0.12);
+      overflow: hidden; cursor: pointer;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .color-picker-wrap:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(99,102,241,0.3); }
+    .color-picker-wrap input[type="color"] {
+      position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px);
+      opacity: 0; cursor: pointer; border: none; padding: 0; background: none;
+    }
+    .color-swatch-preview {
+      width: 100%; height: 100%;
+      pointer-events: none;
+      transition: background-color 0.2s ease;
+    }
+
+    .color-hex-input {
+      flex: 1;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    /* ─────────────────────────────── DATA COLORS GRID ─────────────────────── */
+    .data-colors-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .data-color-item {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+    }
+    .data-color-swatch {
+      width: 100%; aspect-ratio: 1;
+      min-height: 48px;
+      border-radius: var(--radius-sm);
+      border: 2px solid rgba(255,255,255,0.1);
+      cursor: pointer; position: relative; overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .data-color-swatch:hover {
+      transform: scale(1.06);
+      border-color: rgba(255,255,255,0.3);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .data-color-swatch input[type="color"] {
+      position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px);
+      opacity: 0; cursor: pointer; border: none; padding: 0;
+    }
+    .data-color-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px; color: var(--text-muted);
+      letter-spacing: -0.3px;
+    }
+    .data-color-num {
+      font-size: 9px; font-weight: 600;
+      color: rgba(255,255,255,0.3);
+      position: absolute; top: 3px; left: 5px;
+      pointer-events: none;
+    }
+
+    /* ─────────────────────────────── SEMANTIC COLORS ──────────────────────── */
+    .semantic-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .semantic-item {
+      display: flex; align-items: center; gap: 8px;
+    }
+    .semantic-label { font-size: 12px; color: var(--text-dim); flex: 1; }
+
+    /* ─────────────────────────────── SLIDER ───────────────────────────────── */
+    .slider-row { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] {
+      flex: 1; -webkit-appearance: none; height: 4px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px;
+      border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 8px rgba(99,102,241,0.5);
+      cursor: pointer; transition: box-shadow var(--transition);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      box-shadow: 0 0 16px rgba(99,102,241,0.8);
+    }
+    .slider-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; color: var(--accent-cyan); min-width: 28px; text-align: right;
+    }
+
+    /* ─────────────────────────────── PRESET CARDS ─────────────────────────── */
+    .presets-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .preset-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .preset-card:hover {
+      border-color: rgba(99,102,241,0.35);
+      background: rgba(99,102,241,0.07);
+      transform: translateY(-1px);
+    }
+    .preset-card.active {
+      border-color: var(--accent);
+      background: rgba(99,102,241,0.12);
+      box-shadow: 0 0 16px rgba(99,102,241,0.25);
+    }
+    .preset-name {
+      font-size: 12px; font-weight: 600;
+      color: var(--text); margin-bottom: 6px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .preset-dots {
+      display: flex; gap: 4px;
+    }
+    .preset-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 4px rgba(0,0,0,0.3);
+    }
+
+    /* ─────────────────────────────── PREVIEW ──────────────────────────────── */
+    .preview-card {
+      position: sticky; top: 80px;
+    }
+    .preview-window {
+      background: #1a1a2e;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .preview-titlebar {
+      background: rgba(0,0,0,0.3);
+      padding: 10px 14px;
+      display: flex; align-items: center; gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .preview-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .preview-dot.red   { background: #ef4444; }
+    .preview-dot.yellow { background: #f59e0b; }
+    .preview-dot.green { background: #22c55e; }
+    .preview-titlebar-text {
+      font-size: 11px; color: var(--text-muted); margin-left: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+    .preview-body {
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 10px;
+    }
+    .preview-visual {
+      border-radius: var(--radius-sm);
+      overflow: hidden; position: relative;
+      min-height: 140px;
+    }
+    .preview-visual svg { display: block; width: 100%; height: 100%; }
+
+    .preview-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 4px 0;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .preview-meta-item { display: flex; align-items: center; gap: 4px; }
+    .preview-meta-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-cyan); }
+
+    .btn-refresh {
+      font-size: 12px; font-weight: 500;
+      color: var(--accent-cyan);
+      background: rgba(6,182,212,0.08);
+      border: 1px solid rgba(6,182,212,0.2);
+      border-radius: var(--radius-sm);
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .btn-refresh:hover {
+      background: rgba(6,182,212,0.15);
+      border-color: rgba(6,182,212,0.4);
+      box-shadow: 0 0 12px rgba(6,182,212,0.2);
+    }
+
+    /* ─────────────────────────────── JSON OUTPUT ──────────────────────────── */
+    .json-header-btns { display: flex; gap: 8px; }
+    .btn-json {
+      font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+      color: var(--text-muted);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .btn-json:hover { color: var(--text); border-color: rgba(99,102,241,0.4); background: rgba(99,102,241,0.1); }
+    .btn-json.primary { color: var(--accent-cyan); border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.08); }
+    .btn-json.primary:hover { background: rgba(6,182,212,0.15); box-shadow: 0 0 12px rgba(6,182,212,0.2); }
+
+    .json-block-wrap {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .json-lines {
+      position: absolute; top: 0; left: 0; bottom: 0;
+      width: 38px;
+      background: rgba(0,0,0,0.3);
+      border-right: 1px solid rgba(255,255,255,0.05);
+      overflow: hidden;
+      padding: 14px 0;
+      pointer-events: none;
+    }
+    .json-line-num {
+      display: block; height: 20px; line-height: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: rgba(100,116,139,0.5);
+      text-align: right; padding-right: 8px;
+    }
+    .json-code {
+      background: #0a0a0f;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px; line-height: 20px;
+      padding: 14px 14px 14px 50px;
+      overflow-y: auto; overflow-x: auto;
+      max-height: 560px;
+      white-space: pre;
+      tab-size: 2;
+      transition: opacity 0.2s ease;
+    }
+    .json-code.updating { opacity: 0.5; }
+
+    /* Syntax highlight classes */
+    .jk { color: #e2e8f0; }         /* key */
+    .js { color: #06b6d4; }         /* string value */
+    .jn { color: #a78bfa; }         /* number */
+    .jb { color: #f97316; }         /* boolean */
+    .jp { color: rgba(100,116,139,0.7); }  /* punctuation */
+
+    .json-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 16px;
+      background: rgba(0,0,0,0.2);
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .json-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600;
+      color: var(--success);
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.2);
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .json-line-count {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; color: var(--text-muted);
+    }
+
+    /* ─────────────────────────────── COMING SOON ──────────────────────────── */
+    .coming-soon {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 70vh;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .cs-icon {
+      width: 80px; height: 80px;
+      background: rgba(99,102,241,0.1);
+      border: 1px solid rgba(99,102,241,0.2);
+      border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 24px;
+      animation: cs-pulse 3s ease-in-out infinite;
+    }
+    @keyframes cs-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0); }
+      50%       { box-shadow: 0 0 0 12px rgba(99,102,241,0.1); }
+    }
+    .cs-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px; font-weight: 700; letter-spacing: -0.3px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #f1f5f9, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .cs-sub { font-size: 15px; color: var(--text-muted); max-width: 440px; line-height: 1.6; margin-bottom: 32px; }
+
+    .cs-features { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 36px; }
+    .cs-feature {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      font-size: 13px; color: var(--text-dim);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .cs-feature .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-cyan); }
+
+    .cs-dropzone {
+      width: 100%; max-width: 480px;
+      border: 2px dashed rgba(99,102,241,0.25);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      background: rgba(99,102,241,0.04);
+      transition: all var(--transition);
+      cursor: default;
+    }
+    .cs-dropzone:hover {
+      border-color: rgba(99,102,241,0.5);
+      background: rgba(99,102,241,0.08);
+      box-shadow: 0 0 30px rgba(99,102,241,0.1);
+    }
+    .cs-dropzone-text { font-size: 14px; color: var(--text-muted); margin-top: 8px; }
+
+    /* ── PBIP Analyzer ───────────────────────────────────────────────────── */
+    .pbip-header { text-align:center; margin-bottom: 32px; }
+    .pbip-header h1 { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:var(--text); margin-bottom:8px; }
+    .pbip-header p  { color:var(--text-muted); font-size:14px; }
+
+    #pbip-dropzone {
+      width:100%; max-width:640px; margin:0 auto 32px;
+      border: 2px dashed rgba(99,102,241,0.3);
+      border-radius: var(--radius-lg);
+      padding: 52px 40px;
+      background: rgba(99,102,241,0.04);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    #pbip-dropzone:hover, #pbip-dropzone.drag-over {
+      border-color: var(--accent);
+      background: rgba(99,102,241,0.1);
+      box-shadow: 0 0 40px rgba(99,102,241,0.2);
+      transform: translateY(-2px);
+    }
+    #pbip-dropzone.drag-over { border-style: solid; }
+    .dz-icon  { font-size:48px; margin-bottom:12px; }
+    .dz-title { font-size:16px; font-weight:600; color:var(--text); margin-bottom:6px; }
+    .dz-sub   { font-size:13px; color:var(--text-muted); margin-bottom:12px; }
+    .dz-formats {
+      display:inline-block; font-size:11px; font-weight:600; letter-spacing:.06em;
+      color:var(--accent-cyan); background:rgba(6,182,212,0.1);
+      border:1px solid rgba(6,182,212,0.2); border-radius:20px; padding:3px 12px;
+    }
+
+    #pbip-loading {
+      text-align:center; padding:60px 20px; color:var(--text-muted); font-size:14px;
+    }
+    .spin {
+      width:40px; height:40px; border:3px solid rgba(99,102,241,0.2);
+      border-top-color:var(--accent); border-radius:50%;
+      animation: spin 0.8s linear infinite; margin:0 auto 16px;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    #pbip-results { max-width:900px; margin:0 auto; }
+    .pbip-file-bar {
+      display:flex; align-items:center; gap:12px; margin-bottom:24px;
+      background:var(--card); border:1px solid var(--card-border);
+      border-radius:var(--radius); padding:14px 18px;
+    }
+    .pbip-file-icon { font-size:24px; }
+    .pbip-file-name { font-size:14px; font-weight:600; color:var(--text); }
+    .pbip-file-size { font-size:12px; color:var(--text-muted); margin-left:auto; }
+    .pbip-clear-btn {
+      font-size:12px; color:var(--text-muted); background:none; border:1px solid rgba(255,255,255,0.1);
+      border-radius:var(--radius-sm); padding:5px 12px; cursor:pointer; transition:all .15s;
+    }
+    .pbip-clear-btn:hover { border-color:var(--accent); color:var(--accent); }
+
+    .pbip-score-stats {
+      display:grid; grid-template-columns:200px 1fr; gap:20px; margin-bottom:24px;
+    }
+    .score-card {
+      background:var(--card); border:1px solid var(--card-border);
+      border-radius:var(--radius); padding:24px; text-align:center;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+    }
+    .score-title { font-size:11px; font-weight:600; letter-spacing:.08em; color:var(--text-muted); text-transform:uppercase; margin-bottom:16px; }
+    .score-ring { position:relative; width:100px; height:100px; margin-bottom:12px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring circle { fill:none; stroke-width:8; }
+    .score-ring .track { stroke:rgba(255,255,255,0.06); }
+    .score-ring .fill  { stroke:var(--accent-cyan); stroke-linecap:round; transition: stroke-dashoffset 1s ease; }
+    .score-ring .label {
+      position:absolute; inset:0; display:flex; flex-direction:column;
+      align-items:center; justify-content:center;
+    }
+    .score-number { font-family:'Space Grotesk',sans-serif; font-size:28px; font-weight:700; color:var(--text); }
+    .score-slash  { font-size:11px; color:var(--text-muted); }
+    .score-badge  { font-size:12px; font-weight:600; padding:3px 10px; border-radius:12px; }
+    .score-badge.good    { background:rgba(16,185,129,.15); color:#10b981; }
+    .score-badge.ok      { background:rgba(251,191,36,.15);  color:#fbbf24; }
+    .score-badge.bad     { background:rgba(239,68,68,.15);   color:#ef4444; }
+
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(5,1fr); gap:12px;
+    }
+    .stat-card {
+      background:var(--card); border:1px solid var(--card-border);
+      border-radius:var(--radius); padding:16px 12px; text-align:center;
+    }
+    .stat-num   { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--accent-cyan); }
+    .stat-label { font-size:11px; color:var(--text-muted); margin-top:4px; }
+
+    .pbip-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+    .pbip-panel {
+      background:var(--card); border:1px solid var(--card-border);
+      border-radius:var(--radius); padding:20px; overflow:hidden;
+    }
+    .pbip-panel-title {
+      font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase;
+      color:var(--text-muted); margin-bottom:14px; display:flex; align-items:center; gap:8px;
+    }
+    .pbip-panel-title .cnt {
+      background:rgba(99,102,241,.15); color:var(--accent); font-size:11px;
+      border-radius:10px; padding:1px 8px;
+    }
+    .tbl-row {
+      display:flex; align-items:center; gap:10px; padding:8px 0;
+      border-bottom:1px solid rgba(255,255,255,.04); font-size:13px;
+    }
+    .tbl-row:last-child { border-bottom:none; }
+    .tbl-name { flex:1; color:var(--text); font-weight:500; }
+    .tbl-badge {
+      font-size:10px; font-weight:600; padding:2px 7px; border-radius:8px;
+    }
+    .tbl-badge.cols  { background:rgba(6,182,212,.1);  color:var(--accent-cyan); }
+    .tbl-badge.meas  { background:rgba(99,102,241,.15); color:var(--accent); }
+    .tbl-badge.calc  { background:rgba(251,191,36,.15); color:#fbbf24; }
+
+    .measure-row {
+      padding:8px 0; border-bottom:1px solid rgba(255,255,255,.04); font-size:12px;
+    }
+    .measure-row:last-child { border-bottom:none; }
+    .measure-name  { font-weight:600; color:var(--text); margin-bottom:3px; }
+    .measure-table { font-size:11px; color:var(--accent-cyan); margin-bottom:4px; }
+    .measure-expr  { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted); white-space:pre-wrap; word-break:break-all; }
+
+    .visual-chips { display:flex; flex-wrap:wrap; gap:8px; }
+    .visual-chip  {
+      display:flex; align-items:center; gap:6px;
+      background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+      border-radius:20px; padding:5px 12px; font-size:12px; color:var(--text);
+    }
+    .visual-chip .vc { color:var(--accent-cyan); font-weight:700; }
+
+    .suggestions-list { display:flex; flex-direction:column; gap:10px; }
+    .sug-item {
+      display:flex; gap:12px; padding:12px 14px;
+      border-radius:var(--radius-sm); font-size:13px;
+    }
+    .sug-item.warning { background:rgba(251,191,36,.08); border-left:3px solid #fbbf24; }
+    .sug-item.info    { background:rgba(99,102,241,.08);  border-left:3px solid var(--accent); }
+    .sug-item.success { background:rgba(16,185,129,.08); border-left:3px solid #10b981; }
+    .sug-icon  { font-size:16px; margin-top:1px; }
+    .sug-title { font-weight:600; color:var(--text); margin-bottom:2px; }
+    .sug-detail{ color:var(--text-muted); font-size:12px; }
+
+    .cs-email-row {
+      display: flex; gap: 8px; max-width: 360px; width: 100%; margin-top: 24px;
+    }
+    .cs-email-row input {
+      flex: 1; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: var(--radius-sm);
+      color: var(--text); font-size: 13px; padding: 9px 14px;
+      outline: none;
+    }
+    .cs-email-row input:focus { border-color: var(--accent); }
+    .btn-notify {
+      font-size: 13px; font-weight: 600; color: #fff;
+      background: var(--accent);
+      border: none; border-radius: var(--radius-sm);
+      padding: 9px 20px; cursor: pointer;
+      transition: all var(--transition); white-space: nowrap;
+    }
+    .btn-notify:hover { background: #7c7df5; box-shadow: 0 0 16px rgba(99,102,241,0.4); }
+
+    /* DAX mock cards */
+    .dax-cards { display: flex; gap: 16px; max-width: 700px; width: 100%; margin-top: 24px; }
+    .dax-card {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      filter: blur(2px); opacity: 0.5;
+      position: relative;
+      overflow: hidden;
+    }
+    .dax-card-title { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+    .dax-card-line { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; margin-bottom: 6px; }
+    .dax-card-line.short { width: 60%; }
+    .dax-card-line.shorter { width: 40%; }
+    .ai-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600;
+      color: var(--accent-purple);
+      background: rgba(167,139,250,0.1);
+      border: 1px solid rgba(167,139,250,0.2);
+      padding: 4px 12px; border-radius: 20px;
+      margin-top: 20px;
+    }
+
+    /* ─────────────────────────────── TOAST ────────────────────────────────── */
+    #toast-container {
+      position: fixed; bottom: 28px; right: 28px;
+      z-index: 9999;
+      display: flex; flex-direction: column; gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      display: flex; align-items: center; gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      font-size: 13px; color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      animation: toastIn 0.25s ease forwards;
+      pointer-events: all;
+      min-width: 260px;
+    }
+    .toast.success { border-color: rgba(16,185,129,0.35); }
+    .toast.error   { border-color: rgba(239,68,68,0.35); }
+    .toast-icon { font-size: 16px; }
+    .toast.success .toast-icon { color: var(--success); }
+    .toast.error   .toast-icon { color: var(--error); }
+    @keyframes toastIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes toastOut { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(10px); } }
+    .toast.out { animation: toastOut 0.25s ease forwards; }
+
+    /* ─────────────────────────────── MISC ─────────────────────────────────── */
+    .divider { height: 1px; background: rgba(255,255,255,0.06); margin: 14px 0; }
+    .section-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-label::after {
+      content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.06);
+    }
+
+    /* Controls scrollable */
+    .controls-col {
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+      position: sticky;
+      top: 80px;
+    }
+    .controls-inner { padding: 0 2px 20px; }
+
+    /* Loading overlay */
+    .loading-spin {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(99,102,241,0.3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Color picker inline label */
+    .inline-color-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+    }
+    .inline-color-label { font-size: 12px; color: var(--text-dim); flex: 1; }
+
+    /* ── Toggle switch ───────────────────────────────────────────────────────── */
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px; gap: 8px;
+    }
+    .toggle-switch { position: relative; display: inline-block; width: 38px; height: 22px; cursor: pointer; flex-shrink: 0; }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 11px; transition: .2s;
+    }
+    .toggle-track::before {
+      content: ''; position: absolute;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #94a3b8; top: 2px; left: 2px; transition: .2s;
+    }
+    .toggle-switch input:checked + .toggle-track { background: var(--accent); border-color: var(--accent); }
+    .toggle-switch input:checked + .toggle-track::before { transform: translateX(16px); background: #fff; }
+
+    /* ── Advanced section ────────────────────────────────────────────────────── */
+    .adv-header { cursor: pointer; user-select: none; }
+    .adv-header:hover .card-title { color: var(--accent-cyan); }
+    .adv-chevron { color: var(--text-muted); font-size: 13px; transition: transform .2s; }
+    .adv-chevron.open { transform: rotate(90deg); }
+    .adv-body { display: none; }
+    .adv-body.open { display: block; }
+
+    /* Import textarea */
+    #importJsonInput {
+      width: 100%; height: 80px;
+      background: var(--surface); border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      padding: 8px; resize: vertical; outline: none; transition: border-color .15s;
+    }
+    #importJsonInput:focus { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+
+<div class="bg-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <span class="nav-logo-icon">
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="prismGrad" x1="0" y1="0" x2="30" y2="30" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6366f1"/>
+            <stop offset="45%" stop-color="#06b6d4"/>
+            <stop offset="100%" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <polygon points="15,2 28,26 2,26" fill="url(#prismGrad)"/>
+        <polygon points="15,2 28,26 15,26" fill="rgba(255,255,255,0.18)"/>
+        <line x1="15" y1="2" x2="15" y2="26" stroke="rgba(255,255,255,0.35)" stroke-width="0.8"/>
+        <line x1="15" y1="26" x2="22" y2="14" stroke="rgba(255,255,255,0.12)" stroke-width="0.8"/>
+      </svg>
+    </span>
+    <span class="nav-logo-text">
+      <span class="nav-logo-name">Prism</span>
+      <span class="nav-logo-sub">Power BI Theme Generator</span>
+    </span>
+  </div>
+
+  <div class="nav-lang">
+    <button class="lang-btn active" onclick="switchLang('es')">ES</button>
+    <button class="lang-btn" onclick="switchLang('en')">EN</button>
+    <button class="lang-btn" onclick="switchLang('pt')">PT</button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ═══════════════════════ THEME GENERATOR ═══════════════════════ -->
+  <section id="section-theme" class="section active">
+    <div class="hero">
+      <div class="hero-eyebrow">✦ Power BI Theme Engine</div>
+      <h1 class="hero-title" data-i18n="theme.title">Generador de Temas JSON</h1>
+      <p class="hero-sub" data-i18n="theme.subtitle">Crea temas profesionales para Power BI en segundos</p>
+    </div>
+
+    <div class="theme-grid">
+
+      <!-- ── LEFT: CONTROLS ── -->
+      <div class="controls-col">
+        <div class="controls-inner">
+
+          <!-- Theme Name -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-body">
+              <div class="field-group">
+                <label class="field-label">Theme Name</label>
+                <input type="text" id="themeName" data-i18n-placeholder="theme.name-placeholder" placeholder="Mi Tema Increíble" oninput="scheduleUpdate()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Preset Themes -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">◈</span><span data-i18n="theme.presets">Temas Predefinidos</span></span>
+            </div>
+            <div class="card-body">
+              <div class="presets-grid" id="presetsGrid"><!-- filled by JS --></div>
+            </div>
+          </div>
+
+          <!-- Base Color & Harmony -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">◉</span><span data-i18n="theme.base-color">Color Base</span></span>
+            </div>
+            <div class="card-body">
+              <div class="field-group">
+                <div class="color-picker-row">
+                  <div class="color-picker-wrap" id="baseColorWrap">
+                    <div class="color-swatch-preview" id="baseColorPreview" style="background:#6366f1;"></div>
+                    <input type="color" id="baseColorPicker" value="#6366f1" oninput="onBaseColorChange(this.value)" />
+                  </div>
+                  <input type="text" class="color-hex-input" id="baseColorHex" value="#6366f1" oninput="onBaseColorHexInput(this.value)" maxlength="7" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Harmony</label>
+                <div class="harmony-grid">
+                  <button class="harmony-btn active" data-mode="analogous" onclick="setHarmony('analogous')">Analogous</button>
+                  <button class="harmony-btn" data-mode="triadic" onclick="setHarmony('triadic')">Triadic</button>
+                  <button class="harmony-btn" data-mode="complementary" onclick="setHarmony('complementary')">Complementary</button>
+                  <button class="harmony-btn" data-mode="monochromatic" onclick="setHarmony('monochromatic')">Monochromatic</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Data Colors -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">▦</span><span data-i18n="theme.data-colors">Colores de Datos</span></span>
+            </div>
+            <div class="card-body">
+              <div class="data-colors-grid" id="dataColorsGrid"><!-- filled by JS --></div>
+            </div>
+          </div>
+
+          <!-- Backgrounds -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">◫</span><span data-i18n="theme.backgrounds">Fondos</span></span>
+            </div>
+            <div class="card-body">
+              <div class="inline-color-row">
+                <span class="inline-color-label">Background</span>
+                <div class="color-picker-wrap" style="width:34px;height:34px;">
+                  <div class="color-swatch-preview" id="bgPreview" style="background:#FFFFFF;"></div>
+                  <input type="color" id="bgColor" value="#FFFFFF" oninput="onBgChange('bgColor','bgPreview')" />
+                </div>
+                <input type="text" class="color-hex-input" id="bgColorHex" value="#FFFFFF" oninput="onHexSync('bgColor','bgPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+              </div>
+              <div class="inline-color-row">
+                <span class="inline-color-label">Canvas</span>
+                <div class="color-picker-wrap" style="width:34px;height:34px;">
+                  <div class="color-swatch-preview" id="canvasPreview" style="background:#F3F2F1;"></div>
+                  <input type="color" id="canvasColor" value="#F3F2F1" oninput="onBgChange('canvasColor','canvasPreview')" />
+                </div>
+                <input type="text" class="color-hex-input" id="canvasColorHex" value="#F3F2F1" oninput="onHexSync('canvasColor','canvasPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+              </div>
+              <div class="inline-color-row">
+                <span class="inline-color-label">Foreground</span>
+                <div class="color-picker-wrap" style="width:34px;height:34px;">
+                  <div class="color-swatch-preview" id="fgPreview" style="background:#252423;"></div>
+                  <input type="color" id="fgColor" value="#252423" oninput="onBgChange('fgColor','fgPreview')" />
+                </div>
+                <input type="text" class="color-hex-input" id="fgColorHex" value="#252423" oninput="onHexSync('fgColor','fgPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+              </div>
+              <div class="inline-color-row">
+                <span class="inline-color-label">Accent</span>
+                <div class="color-picker-wrap" style="width:34px;height:34px;">
+                  <div class="color-swatch-preview" id="accentPreview" style="background:#118DFF;"></div>
+                  <input type="color" id="accentColor" value="#118DFF" oninput="onBgChange('accentColor','accentPreview')" />
+                </div>
+                <input type="text" class="color-hex-input" id="accentColorHex" value="#118DFF" oninput="onHexSync('accentColor','accentPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Semantic Colors -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">◈</span><span data-i18n="theme.semantic">Colores Semánticos</span></span>
+            </div>
+            <div class="card-body">
+              <div class="semantic-grid">
+                <div class="semantic-item">
+                  <div class="color-picker-wrap" style="width:30px;height:30px;">
+                    <div class="color-swatch-preview" id="goodPreview" style="background:#1AAB40;"></div>
+                    <input type="color" id="goodColor" value="#1AAB40" oninput="onBgChange('goodColor','goodPreview')" />
+                  </div>
+                  <span class="semantic-label" data-i18n="good">Bueno</span>
+                </div>
+                <div class="semantic-item">
+                  <div class="color-picker-wrap" style="width:30px;height:30px;">
+                    <div class="color-swatch-preview" id="badPreview" style="background:#9E2E2E;"></div>
+                    <input type="color" id="badColor" value="#9E2E2E" oninput="onBgChange('badColor','badPreview')" />
+                  </div>
+                  <span class="semantic-label" data-i18n="bad">Malo</span>
+                </div>
+                <div class="semantic-item">
+                  <div class="color-picker-wrap" style="width:30px;height:30px;">
+                    <div class="color-swatch-preview" id="neutralPreview" style="background:#8C8C8C;"></div>
+                    <input type="color" id="neutralColor" value="#8C8C8C" oninput="onBgChange('neutralColor','neutralPreview')" />
+                  </div>
+                  <span class="semantic-label" data-i18n="neutral">Neutral</span>
+                </div>
+                <div class="semantic-item">
+                  <div class="color-picker-wrap" style="width:30px;height:30px;">
+                    <div class="color-swatch-preview" id="maxPreview" style="background:#118DFF;"></div>
+                    <input type="color" id="maxColor" value="#118DFF" oninput="onBgChange('maxColor','maxPreview')" />
+                  </div>
+                  <span class="semantic-label">Max</span>
+                </div>
+                <div class="semantic-item">
+                  <div class="color-picker-wrap" style="width:30px;height:30px;">
+                    <div class="color-swatch-preview" id="minPreview" style="background:#E81123;"></div>
+                    <input type="color" id="minColor" value="#E81123" oninput="onBgChange('minColor','minPreview')" />
+                  </div>
+                  <span class="semantic-label">Min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Typography -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header">
+              <span class="card-title"><span class="icon">Ꞇ</span><span data-i18n="theme.typography">Tipografía</span></span>
+            </div>
+            <div class="card-body">
+              <div class="field-group">
+                <label class="field-label">Font Family</label>
+                <select id="fontFamily" onchange="scheduleUpdate()">
+                  <option value="Segoe UI">Segoe UI</option>
+                  <option value="DIN">DIN</option>
+                  <option value="Calibri">Calibri</option>
+                  <option value="Arial">Arial</option>
+                  <option value="Helvetica">Helvetica</option>
+                  <option value="Georgia">Georgia</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Title Size</label>
+                <div class="slider-row">
+                  <input type="range" id="titleSize" min="12" max="20" value="14" oninput="document.getElementById('titleSizeVal').textContent=this.value; scheduleUpdate();" />
+                  <span class="slider-val" id="titleSizeVal">14</span>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label">Body Size</label>
+                <div class="slider-row">
+                  <input type="range" id="bodySize" min="8" max="14" value="10" oninput="document.getElementById('bodySizeVal').textContent=this.value; scheduleUpdate();" />
+                  <span class="slider-val" id="bodySizeVal">10</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Advanced -->
+          <div class="card" style="margin-bottom:12px;">
+            <div class="card-header adv-header" onclick="toggleAdvanced()">
+              <span class="card-title"><span class="icon">⊞</span><span data-i18n="theme.advanced">Avanzado</span></span>
+              <span class="adv-chevron" id="advChevron">›</span>
+            </div>
+            <div class="adv-body" id="advBody">
+              <div class="card-body">
+                <!-- Visual defaults -->
+                <div class="section-label">Visuales</div>
+                <div class="toggle-row">
+                  <span class="field-label">Bordes</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="showBorders" onchange="scheduleUpdate()">
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="toggle-row">
+                  <span class="field-label">Sombras</span>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="showShadows" checked onchange="scheduleUpdate()">
+                    <span class="toggle-track"></span>
+                  </label>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Corner Radius</label>
+                  <div class="slider-row">
+                    <input type="range" id="cornerRadius" min="0" max="16" value="0" oninput="document.getElementById('cornerRadiusVal').textContent=this.value;scheduleUpdate();" />
+                    <span class="slider-val" id="cornerRadiusVal">0</span>
+                  </div>
+                </div>
+                <div class="field-group">
+                  <label class="field-label">Inner Padding</label>
+                  <div class="slider-row">
+                    <input type="range" id="innerPadding" min="0" max="24" value="8" oninput="document.getElementById('innerPaddingVal').textContent=this.value;scheduleUpdate();" />
+                    <span class="slider-val" id="innerPaddingVal">8</span>
+                  </div>
+                </div>
+
+                <div class="divider"></div>
+                <div class="section-label">Tabla</div>
+                <div class="inline-color-row">
+                  <span class="inline-color-label">Header Background</span>
+                  <div class="color-picker-wrap" style="width:34px;height:34px;">
+                    <div class="color-swatch-preview" id="tblHeaderPreview" style="background:#0078D4;"></div>
+                    <input type="color" id="tblHeaderColor" value="#0078D4" oninput="onBgChange('tblHeaderColor','tblHeaderPreview')" />
+                  </div>
+                  <input type="text" class="color-hex-input" id="tblHeaderColorHex" value="#0078D4" oninput="onHexSync('tblHeaderColor','tblHeaderPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+                </div>
+                <div class="inline-color-row">
+                  <span class="inline-color-label">Alt Row</span>
+                  <div class="color-picker-wrap" style="width:34px;height:34px;">
+                    <div class="color-swatch-preview" id="altRowPreview" style="background:#F3F2F1;"></div>
+                    <input type="color" id="altRowColor" value="#F3F2F1" oninput="onBgChange('altRowColor','altRowPreview')" />
+                  </div>
+                  <input type="text" class="color-hex-input" id="altRowColorHex" value="#F3F2F1" oninput="onHexSync('altRowColor','altRowPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+                </div>
+                <div class="inline-color-row">
+                  <span class="inline-color-label">Grid Lines</span>
+                  <div class="color-picker-wrap" style="width:34px;height:34px;">
+                    <div class="color-swatch-preview" id="gridLinePreview" style="background:#e0e0e0;"></div>
+                    <input type="color" id="gridLineColor" value="#e0e0e0" oninput="onBgChange('gridLineColor','gridLinePreview')" />
+                  </div>
+                  <input type="text" class="color-hex-input" id="gridLineColorHex" value="#e0e0e0" oninput="onHexSync('gridLineColor','gridLinePreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+                </div>
+
+                <div class="divider"></div>
+                <div class="section-label">Colores extra</div>
+                <div class="inline-color-row">
+                  <span class="inline-color-label">Center / KPI neutral</span>
+                  <div class="color-picker-wrap" style="width:34px;height:34px;">
+                    <div class="color-swatch-preview" id="centerPreview" style="background:#D9B300;"></div>
+                    <input type="color" id="centerColor" value="#D9B300" oninput="onBgChange('centerColor','centerPreview')" />
+                  </div>
+                  <input type="text" class="color-hex-input" id="centerColorHex" value="#D9B300" oninput="onHexSync('centerColor','centerPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+                </div>
+                <div class="inline-color-row">
+                  <span class="inline-color-label">Null / Missing</span>
+                  <div class="color-picker-wrap" style="width:34px;height:34px;">
+                    <div class="color-swatch-preview" id="nullPreview" style="background:#404040;"></div>
+                    <input type="color" id="nullColor" value="#404040" oninput="onBgChange('nullColor','nullPreview')" />
+                  </div>
+                  <input type="text" class="color-hex-input" id="nullColorHex" value="#404040" oninput="onHexSync('nullColor','nullPreview',this.value)" maxlength="7" style="width:90px;flex:none;" />
+                </div>
+
+                <div class="divider"></div>
+                <div class="section-label">Importar tema</div>
+                <div class="field-group">
+                  <input type="file" id="importJsonFile" accept=".json" style="display:none" onchange="loadJsonFile(this)" />
+                  <button onclick="document.getElementById('importJsonFile').click()" class="btn-json primary" style="width:100%;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;">
+                    <span style="font-size:15px;">📂</span> Seleccionar archivo .json
+                  </button>
+                  <div style="text-align:center;font-size:11px;color:var(--text-muted);margin-bottom:8px;">— o pegá el JSON directo —</div>
+                  <textarea id="importJsonInput" placeholder='{"name":"My Theme","dataColors":[...]}'></textarea>
+                  <button onclick="importTheme()" class="btn-json" style="margin-top:8px;width:100%;">
+                    Cargar desde texto
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /controls-inner -->
+      </div><!-- /controls-col -->
+
+      <!-- ── CENTER: LIVE PREVIEW ── -->
+      <div class="preview-card card">
+        <div class="card-header">
+          <span class="card-title"><span class="icon">▣</span><span data-i18n="theme.preview">Vista Previa en Vivo</span></span>
+          <button class="btn-refresh" onclick="updatePreview()">
+            <span>↺</span> Refresh
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="preview-window" id="previewWindow">
+            <div class="preview-titlebar">
+              <div class="preview-dot red"></div>
+              <div class="preview-dot yellow"></div>
+              <div class="preview-dot green"></div>
+              <span class="preview-titlebar-text">Prism Preview</span>
+            </div>
+            <div class="preview-body" id="previewBody">
+              <div class="preview-visual" id="pv-kpi"></div>
+              <div class="preview-visual" id="pv-bar"></div>
+              <div class="preview-visual" id="pv-donut"></div>
+              <div class="preview-visual" id="pv-line"></div>
+            </div>
+          </div>
+          <div class="preview-meta">
+            <div class="preview-meta-item">
+              <div class="preview-meta-dot"></div>
+              <span id="previewMetaColors">8 colors</span>
+            </div>
+            <div class="preview-meta-item" style="gap:6px;">
+              <span style="color:var(--text-muted);">Font:</span>
+              <span id="previewMetaFont" style="color:var(--text-dim);font-size:11px;">Segoe UI</span>
+            </div>
+            <div class="preview-meta-item" style="gap:6px;">
+              <span style="color:var(--text-muted);">Theme:</span>
+              <span id="previewMetaTheme" style="color:var(--accent-cyan);font-size:11px;">Custom</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: JSON OUTPUT ── -->
+      <div class="json-col card">
+        <div class="card-header">
+          <span class="card-title"><span class="icon">{}</span> Generated JSON</span>
+          <div class="json-header-btns">
+            <button class="btn-json" onclick="copyJSON()" data-i18n="theme.copy">Copiar JSON</button>
+            <button class="btn-json primary" onclick="downloadJSON()" data-i18n="theme.download">Descargar .json</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px;">
+          <div class="json-block-wrap">
+            <div class="json-lines" id="jsonLineNums"></div>
+            <div class="json-code" id="jsonOutput"></div>
+          </div>
+          <div class="json-footer">
+            <div class="json-badge">✓ Validated &mdash; Ready for Power BI</div>
+            <span class="json-line-count" id="jsonLineCount">0 lines</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /theme-grid -->
+  </section>
+
+
+</main>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+  JAVASCRIPT
+═══════════════════════════════════════════════════════════════════════ -->
+<script>
+// ─────────────────────────────────── I18N ────────────────────────────────────
+const TRANSLATIONS = {
+  es: {
+    'theme.title':            'Generador de Temas JSON',
+    'theme.subtitle':         'Crea temas profesionales para Power BI en segundos',
+    'theme.presets':          'Temas Predefinidos',
+    'theme.base-color':       'Color Base',
+    'theme.data-colors':      'Colores de Datos',
+    'theme.backgrounds':      'Fondos',
+    'theme.semantic':         'Colores Semánticos',
+    'theme.typography':       'Tipografía',
+    'theme.advanced':         'Avanzado',
+    'theme.copy':             'Copiar JSON',
+    'theme.download':         'Descargar .json',
+    'theme.preview':          'Vista Previa en Vivo',
+    'theme.name-placeholder': 'Mi Tema Increíble',
+    'good':    'Bueno',
+    'bad':     'Malo',
+    'neutral': 'Neutral',
+  },
+  en: {
+    'theme.title':            'JSON Theme Generator',
+    'theme.subtitle':         'Create professional Power BI themes in seconds',
+    'theme.presets':          'Preset Themes',
+    'theme.base-color':       'Base Color',
+    'theme.data-colors':      'Data Colors',
+    'theme.backgrounds':      'Backgrounds',
+    'theme.semantic':         'Semantic Colors',
+    'theme.typography':       'Typography',
+    'theme.advanced':         'Advanced',
+    'theme.copy':             'Copy JSON',
+    'theme.download':         'Download .json',
+    'theme.preview':          'Live Preview',
+    'theme.name-placeholder': 'My Amazing Theme',
+    'good':    'Good',
+    'bad':     'Bad',
+    'neutral': 'Neutral',
+  },
+  pt: {
+    'theme.title':            'Gerador de Temas JSON',
+    'theme.subtitle':         'Crie temas profissionais para Power BI em segundos',
+    'theme.presets':          'Temas Predefinidos',
+    'theme.base-color':       'Cor Base',
+    'theme.data-colors':      'Cores de Dados',
+    'theme.backgrounds':      'Fundos',
+    'theme.semantic':         'Cores Semânticas',
+    'theme.typography':       'Tipografia',
+    'theme.advanced':         'Avançado',
+    'theme.copy':             'Copiar JSON',
+    'theme.download':         'Baixar .json',
+    'theme.preview':          'Pré-visualização ao Vivo',
+    'theme.name-placeholder': 'Meu Tema Incrível',
+    'good':    'Bom',
+    'bad':     'Ruim',
+    'neutral': 'Neutro',
+  }
+};
+
+let currentLang = 'es';
+
+function switchLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.toLowerCase() === lang));
+  const t = TRANSLATIONS[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (t[key]) el.textContent = t[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (t[key]) el.placeholder = t[key];
+  });
+}
+
+// ─────────────────────────────────── TABS ────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const el = document.getElementById('section-' + tab);
+  if (el) { el.classList.add('active'); }
+}
+
+// ─────────────────────────────── APP STATE ───────────────────────────────────
+const state = {
+  dataColors: ['#6366f1','#06b6d4','#a78bfa','#22d3ee','#818cf8','#67e8f9','#4f46e5','#0891b2'],
+  baseColor: '#6366f1',
+  harmonyMode: 'analogous',
+  activePreset: null,
+  updateTimer: null
+};
+
+// ─────────────────────────────── COLOR MATH ──────────────────────────────────
+function hexToHSL(hex) {
+  hex = hex.replace('#','');
+  if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+  const r = parseInt(hex.slice(0,2),16)/255;
+  const g = parseInt(hex.slice(2,4),16)/255;
+  const b = parseInt(hex.slice(4,6),16)/255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h, s, l = (max+min)/2;
+  if (max===min) { h=s=0; }
+  else {
+    const d=max-min;
+    s = l>0.5 ? d/(2-max-min) : d/(max+min);
+    switch(max){
+      case r: h=((g-b)/d+(g<b?6:0))/6; break;
+      case g: h=((b-r)/d+2)/6; break;
+      case b: h=((r-g)/d+4)/6; break;
+    }
+  }
+  return [h*360, s*100, l*100];
+}
+
+function hslToHex(h, s, l) {
+  h = ((h%360)+360)%360;
+  s = Math.max(0,Math.min(100,s));
+  l = Math.max(0,Math.min(100,l));
+  const sN=s/100, lN=l/100;
+  const c=(1-Math.abs(2*lN-1))*sN;
+  const x=c*(1-Math.abs((h/60)%2-1));
+  const m=lN-c/2;
+  let r,g,b;
+  if      (h<60)  {r=c;g=x;b=0;}
+  else if (h<120) {r=x;g=c;b=0;}
+  else if (h<180) {r=0;g=c;b=x;}
+  else if (h<240) {r=0;g=x;b=c;}
+  else if (h<300) {r=x;g=0;b=c;}
+  else            {r=c;g=0;b=x;}
+  const toHex=v=>Math.round((v+m)*255).toString(16).padStart(2,'0');
+  return '#'+toHex(r)+toHex(g)+toHex(b);
+}
+
+function generatePalette(baseHex, mode) {
+  const [h, s, l] = hexToHSL(baseHex);
+  const colors = [];
+
+  if (mode === 'analogous') {
+    const offsets    = [0, 30, -30, 60, -60, 90, 120, 150];
+    const lVars      = [0, -5, +5, -10, +10, -15, +15, -20];
+    for (let i=0;i<8;i++) {
+      const nl = Math.max(20, Math.min(80, l + lVars[i]));
+      colors.push(hslToHex(h+offsets[i], s, nl));
+    }
+  } else if (mode === 'triadic') {
+    const bases = [h, h+120, h+240];
+    for (let i=0;i<3;i++) for (let j=0;j<3;j++) {
+      const nl = Math.max(20,Math.min(80, l+(j-1)*12));
+      colors.push(hslToHex(bases[i]+j*8, s, nl));
+    }
+    return colors.slice(0,8);
+  } else if (mode === 'complementary') {
+    const comp = h+180;
+    const bases = [h, comp];
+    for (const bh of bases) for (let j=0;j<4;j++) {
+      const nl = Math.max(20,Math.min(80, l+(j-1.5)*10));
+      const ns = Math.max(40,Math.min(100,s+(j-1.5)*5));
+      colors.push(hslToHex(bh+j*5, ns, nl));
+    }
+  } else if (mode === 'monochromatic') {
+    const lSteps = [20,30,40,50,60,70,35,55];
+    const sSteps = [s, s-10, s-20, s+10, s-15, s+5, s+15, s-5];
+    for (let i=0;i<8;i++) {
+      const nl = Math.max(15,Math.min(85, lSteps[i]));
+      const ns = Math.max(20,Math.min(100, sSteps[i]));
+      colors.push(hslToHex(h, ns, nl));
+    }
+  }
+  return colors.slice(0,8);
+}
+
+// ─────────────────────────────── PRESET DATA ─────────────────────────────────
+const PRESETS = {
+  'neon-pulse':  { name:'Neon Pulse',  dataColors:['#06b6d4','#e879f9','#22d3ee','#c026d3','#67e8f9','#a21caf','#0891b2','#86efac'], background:'#0a0a14', foreground:'#e2e8f0', canvasBackground:'#0f0f1e', tableAccent:'#06b6d4', good:'#06d6a0', bad:'#ef4444', neutral:'#64748b', maximum:'#06b6d4', minimum:'#e879f9', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'midnight':    { name:'Midnight',    dataColors:['#60a5fa','#3b82f6','#93c5fd','#2563eb','#bfdbfe','#1d4ed8','#dbeafe','#1e40af'], background:'#0f172a', foreground:'#e2e8f0', canvasBackground:'#1e293b', tableAccent:'#60a5fa', good:'#34d399', bad:'#f87171', neutral:'#94a3b8', maximum:'#60a5fa', minimum:'#f87171', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'aurora':      { name:'Aurora',      dataColors:['#8b5cf6','#14b8a6','#a78bfa','#2dd4bf','#c4b5fd','#0d9488','#7c3aed','#5eead4'], background:'#0c0a1e', foreground:'#f1f0ff', canvasBackground:'#150f2e', tableAccent:'#8b5cf6', good:'#14b8a6', bad:'#f43f5e', neutral:'#6b7280', maximum:'#8b5cf6', minimum:'#f43f5e', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'obsidian':    { name:'Obsidian',    dataColors:['#f59e0b','#fbbf24','#d97706','#fcd34d','#b45309','#fde68a','#92400e','#fef3c7'], background:'#050505', foreground:'#fef3c7', canvasBackground:'#0a0a0a', tableAccent:'#f59e0b', good:'#10b981', bad:'#dc2626', neutral:'#6b7280', maximum:'#f59e0b', minimum:'#dc2626', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'arctic':      { name:'Arctic',      dataColors:['#0ea5e9','#0284c7','#38bdf8','#0369a1','#7dd3fc','#075985','#bae6fd','#0c4a6e'], background:'#f8fafc', foreground:'#0f172a', canvasBackground:'#ffffff', tableAccent:'#0ea5e9', good:'#059669', bad:'#dc2626', neutral:'#64748b', maximum:'#0ea5e9', minimum:'#dc2626', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'ember':       { name:'Ember',       dataColors:['#f97316','#ef4444','#fb923c','#dc2626','#fdba74','#b91c1c','#fed7aa','#991b1b'], background:'#0c0700', foreground:'#fff7ed', canvasBackground:'#150e00', tableAccent:'#f97316', good:'#22c55e', bad:'#ef4444', neutral:'#78716c', maximum:'#f97316', minimum:'#dc2626', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'forest':      { name:'Forest',      dataColors:['#22c55e','#10b981','#4ade80','#059669','#86efac','#047857','#bbf7d0','#065f46'], background:'#031a0a', foreground:'#f0fdf4', canvasBackground:'#052e16', tableAccent:'#22c55e', good:'#22c55e', bad:'#ef4444', neutral:'#6b7280', maximum:'#22c55e', minimum:'#ef4444', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+  'corporate':   { name:'Corporate',   dataColors:['#0078D4','#106EBE','#2B88D8','#005A9E','#71AFE5','#004578','#C7E0F4','#002050'], background:'#FFFFFF', foreground:'#252423', canvasBackground:'#F3F2F1', tableAccent:'#0078D4', good:'#107C10', bad:'#A4262C', neutral:'#605E5C', maximum:'#0078D4', minimum:'#A4262C', fontFace:'Segoe UI', titleSize:14, bodySize:10 },
+};
+
+// ─────────────────────────────── RENDER PRESETS ──────────────────────────────
+function renderPresets() {
+  const grid = document.getElementById('presetsGrid');
+  grid.innerHTML = '';
+  Object.entries(PRESETS).forEach(([id, p]) => {
+    const card = document.createElement('div');
+    card.className = 'preset-card' + (state.activePreset===id?' active':'');
+    card.dataset.preset = id;
+    card.onclick = () => loadPreset(id);
+    const dots = p.dataColors.slice(0,5).map(c=>`<div class="preset-dot" style="background:${c};"></div>`).join('');
+    card.innerHTML = `<div class="preset-name">${p.name}</div><div class="preset-dots">${dots}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function loadPreset(id) {
+  const p = PRESETS[id];
+  if (!p) return;
+  state.activePreset = id;
+  state.dataColors = [...p.dataColors];
+  state.baseColor = p.dataColors[0];
+
+  document.getElementById('themeName').value = p.name;
+  setPickerVal('bgColor','bgPreview','bgColorHex', p.background);
+  setPickerVal('canvasColor','canvasPreview','canvasColorHex', p.canvasBackground);
+  setPickerVal('fgColor','fgPreview','fgColorHex', p.foreground);
+  setPickerVal('accentColor','accentPreview','accentColorHex', p.tableAccent);
+  setPickerVal('goodColor','goodPreview',null, p.good);
+  setPickerVal('badColor','badPreview',null, p.bad);
+  setPickerVal('neutralColor','neutralPreview',null, p.neutral);
+  setPickerVal('maxColor','maxPreview',null, p.maximum);
+  setPickerVal('minColor','minPreview',null, p.minimum);
+  document.getElementById('fontFamily').value = p.fontFace || 'Segoe UI';
+  document.getElementById('titleSize').value = p.titleSize || 14;
+  document.getElementById('titleSizeVal').textContent = p.titleSize || 14;
+  document.getElementById('bodySize').value = p.bodySize || 10;
+  document.getElementById('bodySizeVal').textContent = p.bodySize || 10;
+
+  // Update base color picker
+  document.getElementById('baseColorPicker').value = p.dataColors[0];
+  document.getElementById('baseColorHex').value = p.dataColors[0];
+  document.getElementById('baseColorPreview').style.background = p.dataColors[0];
+  state.baseColor = p.dataColors[0];
+
+  // Highlight active preset
+  document.querySelectorAll('.preset-card').forEach(c => c.classList.toggle('active', c.dataset.preset===id));
+
+  renderDataColors();
+  scheduleUpdate();
+  showToast(p.name + ' cargado', 'success');
+}
+
+function setPickerVal(pickerId, previewId, hexInputId, val) {
+  const picker = document.getElementById(pickerId);
+  const preview = document.getElementById(previewId);
+  if (picker) picker.value = val;
+  if (preview) preview.style.background = val;
+  if (hexInputId) {
+    const hexEl = document.getElementById(hexInputId);
+    if (hexEl) hexEl.value = val;
+  }
+}
+
+// ─────────────────────────────── DATA COLORS ─────────────────────────────────
+function renderDataColors() {
+  const grid = document.getElementById('dataColorsGrid');
+  grid.innerHTML = '';
+  state.dataColors.forEach((color, i) => {
+    const item = document.createElement('div');
+    item.className = 'data-color-item';
+    item.innerHTML = `
+      <div class="data-color-swatch" style="background:${color};" id="swatch-${i}">
+        <span class="data-color-num">${i+1}</span>
+        <input type="color" value="${color}" data-idx="${i}" oninput="updateColorSwatch(${i}, this.value)" />
+      </div>
+      <span class="data-color-hex" id="hex-${i}">${color}</span>`;
+    grid.appendChild(item);
+  });
+}
+
+function updateColorSwatch(idx, color) {
+  state.dataColors[idx] = color;
+  const swatch = document.getElementById('swatch-'+idx);
+  const hex = document.getElementById('hex-'+idx);
+  if (swatch) swatch.style.background = color;
+  if (hex) hex.textContent = color;
+  state.activePreset = null;
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+  scheduleUpdate();
+}
+
+// ─────────────────────────────── COLOR HANDLERS ──────────────────────────────
+function onBaseColorChange(val) {
+  state.baseColor = val;
+  document.getElementById('baseColorPreview').style.background = val;
+  document.getElementById('baseColorHex').value = val;
+  const palette = generatePalette(val, state.harmonyMode);
+  state.dataColors = palette;
+  state.activePreset = null;
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+  renderDataColors();
+  scheduleUpdate();
+}
+
+function onBaseColorHexInput(val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.getElementById('baseColorPicker').value = val;
+    document.getElementById('baseColorPreview').style.background = val;
+    onBaseColorChange(val);
+  }
+}
+
+function onBgChange(pickerId, previewId) {
+  const val = document.getElementById(pickerId).value;
+  document.getElementById(previewId).style.background = val;
+  // Sync hex input if exists
+  const hexId = pickerId + 'Hex';
+  const hexEl = document.getElementById(hexId);
+  if (hexEl) hexEl.value = val;
+  scheduleUpdate();
+}
+
+function onHexSync(pickerId, previewId, val) {
+  if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+    document.getElementById(pickerId).value = val;
+    document.getElementById(previewId).style.background = val;
+    scheduleUpdate();
+  }
+}
+
+function setHarmony(mode) {
+  state.harmonyMode = mode;
+  document.querySelectorAll('.harmony-btn').forEach(b => b.classList.toggle('active', b.dataset.mode===mode));
+  const palette = generatePalette(state.baseColor, mode);
+  state.dataColors = palette;
+  state.activePreset = null;
+  document.querySelectorAll('.preset-card').forEach(c=>c.classList.remove('active'));
+  renderDataColors();
+  scheduleUpdate();
+}
+
+// ─────────────────────────────── THEME CONFIG ────────────────────────────────
+function getThemeConfig() {
+  return {
+    name: document.getElementById('themeName').value || 'Prism Theme',
+    dataColors: [...state.dataColors],
+    background: document.getElementById('bgColor').value,
+    canvasBackground: document.getElementById('canvasColor').value,
+    foreground: document.getElementById('fgColor').value,
+    tableAccent: document.getElementById('accentColor').value,
+    good: document.getElementById('goodColor').value,
+    bad: document.getElementById('badColor').value,
+    neutral: document.getElementById('neutralColor').value,
+    maximum: document.getElementById('maxColor').value,
+    minimum: document.getElementById('minColor').value,
+    fontFace: document.getElementById('fontFamily').value,
+    titleSize: parseInt(document.getElementById('titleSize').value),
+    bodySize: parseInt(document.getElementById('bodySize').value),
+    // Advanced
+    showBorders:   document.getElementById('showBorders').checked,
+    showShadows:   document.getElementById('showShadows').checked,
+    cornerRadius:  parseInt(document.getElementById('cornerRadius').value),
+    innerPadding:  parseInt(document.getElementById('innerPadding').value),
+    tblHeaderColor: document.getElementById('tblHeaderColor').value,
+    altRowColor:    document.getElementById('altRowColor').value,
+    gridLineColor:  document.getElementById('gridLineColor').value,
+    center: document.getElementById('centerColor').value,
+    null:   document.getElementById('nullColor').value,
+  };
+}
+
+// ─────────────────────────────── JSON GENERATION ─────────────────────────────
+function generateThemeJSON(config) {
+  const bg     = config.background;
+  const fg     = config.foreground;
+  const canvas = config.canvasBackground;
+  const ff     = config.fontFace;
+  const ts     = config.titleSize;
+  const bs     = config.bodySize;
+  const p      = config.innerPadding ?? 8;
+  return {
+    name: config.name,
+    dataColors: config.dataColors,
+    good: config.good,
+    bad: config.bad,
+    neutral: config.neutral,
+    maximum: config.maximum,
+    center: config.center || '#D9B300',
+    minimum: config.minimum,
+    null: config.null || '#404040',
+    background: bg,
+    foreground: fg,
+    tableAccent: config.tableAccent,
+    visualStyles: {
+      '*': { '*': {
+        background: [{ color: { solid: { color: canvas } } }],
+        border: [{ show: config.showBorders || false }],
+        dropShadow: [{ show: config.showShadows !== false }],
+        padding: [{ top: p, right: p, bottom: p, left: p }],
+        visualHeaderTooltip: [{ transparency: 100 }],
+      }},
+      card: { '*': {
+        background: [{ color: { solid: { color: canvas } } }],
+        dataLabels: [{ color: { solid: { color: fg } }, fontSize: ts+18, fontFamily: ff }],
+        categoryLabel: [{ color: { solid: { color: fg } }, fontSize: bs, fontFamily: ff }]
+      }},
+      barChart:    { '*': { background: [{ color: { solid: { color: canvas } } }] } },
+      columnChart: { '*': { background: [{ color: { solid: { color: canvas } } }] } },
+      lineChart:   { '*': { background: [{ color: { solid: { color: canvas } } }], lineWidth: [3] } },
+      donutChart:  { '*': { background: [{ color: { solid: { color: canvas } } }] } },
+      tableEx: { '*': {
+        background: [{ color: { solid: { color: canvas } } }],
+        grid: [{ gridColor: { solid: { color: config.gridLineColor || '#e0e0e0' } }, outlineColor: { solid: { color: config.tblHeaderColor || bg } } }],
+        columnHeaders: [{ backColor: { solid: { color: config.tblHeaderColor || bg } }, fontColor: { solid: { color: isDark(config.tblHeaderColor||bg) ? '#ffffff' : '#000000' } } }],
+        values: [{ backColor: { solid: { color: canvas } }, altBackColor: { solid: { color: config.altRowColor || canvas } } }],
+      }},
+    },
+    textClasses: {
+      callout: { fontSize: 45, fontFace: ff, color: fg },
+      title:   { fontSize: ts, fontFace: ff, color: fg },
+      header:  { fontSize: ts-2, fontFace: 'Segoe UI', color: fg },
+      label:   { fontSize: bs, fontFace: 'Segoe UI', color: fg }
+    }
+  };
+}
+
+function isDark(hex) {
+  const h = hex.replace('#','');
+  const r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  return (0.299*r + 0.587*g + 0.114*b) / 255 < 0.5;
+}
+
+// ─────────────────────────────── SYNTAX HIGHLIGHT ────────────────────────────
+function syntaxHighlight(obj) {
+  const raw = JSON.stringify(obj, null, 2);
+  // Escape HTML first
+  let escaped = raw.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  // Token patterns
+  return escaped.replace(
+    /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    function(match) {
+      let cls = 'jn'; // number
+      if (/^"/.test(match)) {
+        if (/:$/.test(match)) {
+          cls = 'jk'; // key
+        } else {
+          cls = 'js'; // string
+        }
+      } else if (/true|false/.test(match)) {
+        cls = 'jb';
+      } else if (/null/.test(match)) {
+        cls = 'jp';
+      }
+      return `<span class="${cls}">${match}</span>`;
+    }
+  );
+}
+
+function updateJSONPanel(config) {
+  const theme = generateThemeJSON(config);
+  const raw = JSON.stringify(theme, null, 2);
+  const lines = raw.split('\n');
+  const highlighted = syntaxHighlight(theme);
+
+  const codeEl = document.getElementById('jsonOutput');
+  const lineNumEl = document.getElementById('jsonLineNums');
+  const lineCountEl = document.getElementById('jsonLineCount');
+
+  codeEl.classList.add('updating');
+  setTimeout(() => {
+    codeEl.innerHTML = highlighted;
+    // Line numbers
+    lineNumEl.innerHTML = lines.map((_,i)=>`<span class="json-line-num">${i+1}</span>`).join('');
+    lineCountEl.textContent = lines.length + ' lines';
+    codeEl.classList.remove('updating');
+  }, 80);
+
+  window._currentThemeJSON = theme;
+  window._currentThemeRaw = raw;
+}
+
+// ─────────────────────────────── PREVIEW RENDERING ───────────────────────────
+function updatePreview() {
+  const cfg = getThemeConfig();
+  const colors = cfg.dataColors;
+  const bg = cfg.background;
+  const fg = cfg.foreground;
+  const accent = cfg.tableAccent;
+  const canvas = cfg.canvasBackground;
+
+  renderKPICard(document.getElementById('pv-kpi'), accent, canvas, fg);
+  renderBarChart(document.getElementById('pv-bar'), colors, canvas, fg);
+  renderDonutChart(document.getElementById('pv-donut'), colors, canvas, fg);
+  renderLineChart(document.getElementById('pv-line'), colors, canvas, fg);
+
+  // Update preview window background
+  document.querySelector('.preview-body').style.background = bg;
+
+  // Update meta
+  document.getElementById('previewMetaFont').textContent = cfg.fontFace;
+  document.getElementById('previewMetaTheme').textContent = cfg.name || 'Custom';
+}
+
+function renderKPICard(container, accentColor, bgColor, fgColor) {
+  const isDark = isColorDark(bgColor);
+  const textColor = isDark ? '#f1f5f9' : fgColor;
+  const subColor = isDark ? 'rgba(241,245,249,0.5)' : 'rgba(37,36,35,0.5)';
+  container.style.background = bgColor;
+  container.innerHTML = `
+    <svg viewBox="0 0 200 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+      <rect width="200" height="140" fill="${bgColor}" rx="6"/>
+      <!-- Accent bar top -->
+      <rect x="0" y="0" width="200" height="3" fill="${accentColor}" rx="1" opacity="0.8"/>
+      <!-- Label -->
+      <text x="14" y="28" fill="${subColor}" font-size="9" font-family="Segoe UI, sans-serif" font-weight="500" letter-spacing="0.5">TOTAL REVENUE</text>
+      <!-- Main number -->
+      <text x="14" y="72" fill="${textColor}" font-size="30" font-family="Segoe UI, sans-serif" font-weight="700">42,847</text>
+      <!-- Trend arrow -->
+      <polygon points="138,60 148,50 158,60" fill="${accentColor}" opacity="0.9"/>
+      <text x="140" y="80" fill="${accentColor}" font-size="11" font-family="Segoe UI, sans-serif" font-weight="600">+12.4%</text>
+      <!-- Sub label -->
+      <text x="14" y="95" fill="${subColor}" font-size="9" font-family="Segoe UI, sans-serif">vs. previous period</text>
+      <!-- Mini sparkline -->
+      <polyline points="14,120 34,115 54,118 74,108 94,112 114,104 134,110 154,100 174,105 190,96" fill="none" stroke="${accentColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>
+      <path d="M14,120 34,115 54,118 74,108 94,112 114,104 134,110 154,100 174,105 190,96 V140 H14Z" fill="${accentColor}" opacity="0.08"/>
+    </svg>`;
+}
+
+function renderBarChart(container, colors, bgColor, fgColor) {
+  const isDark = isColorDark(bgColor);
+  const textColor = isDark ? 'rgba(241,245,249,0.6)' : 'rgba(37,36,35,0.5)';
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)';
+  container.style.background = bgColor;
+  const data = [78, 55, 90, 43, 67, 82];
+  const labels = ['Jan','Feb','Mar','Apr','May','Jun'];
+  const barW = 22, gap = 8, startX = 20;
+  const chartH = 90, maxVal = 100, baseline = 120;
+
+  let bars = '', xLabels = '', gridLines = '';
+  for (let i = 1; i <= 4; i++) {
+    const y = baseline - (chartH * i / 4);
+    gridLines += `<line x1="16" y1="${y}" x2="190" y2="${y}" stroke="${gridColor}" stroke-width="1"/>`;
+  }
+  data.forEach((v, i) => {
+    const x = startX + i * (barW + gap);
+    const h = (v / maxVal) * chartH;
+    const y = baseline - h;
+    const c = colors[i] || colors[0];
+    const isDarkBar = isColorDark(c);
+    bars += `<rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${c}" rx="3" opacity="0.9"/>
+             <rect x="${x}" y="${y}" width="${barW}" height="4" fill="${c}" rx="2"/>`;
+    xLabels += `<text x="${x+barW/2}" y="${baseline+14}" text-anchor="middle" fill="${textColor}" font-size="8" font-family="Segoe UI,sans-serif">${labels[i]}</text>`;
+  });
+  container.innerHTML = `
+    <svg viewBox="0 0 210 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+      <rect width="210" height="140" fill="${bgColor}" rx="6"/>
+      <text x="14" y="18" fill="${textColor}" font-size="9" font-family="Segoe UI,sans-serif" font-weight="600" letter-spacing="0.5">MONTHLY SALES</text>
+      ${gridLines}
+      ${bars}
+      ${xLabels}
+    </svg>`;
+}
+
+function renderDonutChart(container, colors, bgColor, fgColor) {
+  const isDark = isColorDark(bgColor);
+  const textColor = isDark ? 'rgba(241,245,249,0.8)' : fgColor;
+  const subColor = isDark ? 'rgba(241,245,249,0.4)' : 'rgba(37,36,35,0.4)';
+  container.style.background = bgColor;
+  const data = [30, 25, 20, 15, 10];
+  const labels = ['Q1','Q2','Q3','Q4','Other'];
+  const cx=70, cy=70, r=44, innerR=28;
+  let total = data.reduce((a,b)=>a+b,0);
+  let startAngle = -Math.PI/2;
+  let paths = '';
+  data.forEach((v, i) => {
+    const angle = (v/total)*2*Math.PI;
+    const endAngle = startAngle + angle;
+    const x1=cx+r*Math.cos(startAngle), y1=cy+r*Math.sin(startAngle);
+    const x2=cx+r*Math.cos(endAngle),   y2=cy+r*Math.sin(endAngle);
+    const ix1=cx+innerR*Math.cos(startAngle), iy1=cy+innerR*Math.sin(startAngle);
+    const ix2=cx+innerR*Math.cos(endAngle),   iy2=cy+innerR*Math.sin(endAngle);
+    const large = angle > Math.PI ? 1 : 0;
+    const c = colors[i] || '#888';
+    paths += `<path d="M${ix1},${iy1} L${x1},${y1} A${r},${r} 0 ${large} 1 ${x2},${y2} L${ix2},${iy2} A${innerR},${innerR} 0 ${large} 0 ${ix1},${iy1} Z" fill="${c}" opacity="0.9"/>`;
+    startAngle = endAngle;
+  });
+  let legend = '';
+  data.forEach((v, i) => {
+    const ly = 30 + i * 18;
+    const c = colors[i] || '#888';
+    legend += `<circle cx="148" cy="${ly}" r="5" fill="${c}"/>
+               <text x="158" y="${ly+4}" fill="${subColor}" font-size="9" font-family="Segoe UI,sans-serif">${labels[i]} ${v}%</text>`;
+  });
+  container.innerHTML = `
+    <svg viewBox="0 0 210 140" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+      <rect width="210" height="140" fill="${bgColor}" rx="6"/>
+      <text x="14" y="18" fill="${subColor}" font-size="9" font-family="Segoe UI,sans-serif" font-weight="600" letter-spacing="0.5">DISTRIBUTION</text>
+      ${paths}
+      <circle cx="${cx}" cy="${cy}" r="${innerR-1}" fill="${bgColor}"/>
+      <text x="${cx}" y="${cy-5}" text-anchor="middle" fill="${textColor}" font-size="14" font-family="Segoe UI,sans-serif" font-weight="700">100%</text>
+      <text x="${cx}" y="${cy+10}" text-anchor="middle" fill="${subColor}" font-size="8" font-family="Segoe UI,sans-serif">Total</text>
+      ${legend}
+    </svg>`;
+}
+
+function renderLineChart(container, colors, bgColor, fgColor) {
+  const isDark = isColorDark(bgColor);
+  const textColor = isDark ? 'rgba(241,245,249,0.5)' : 'rgba(37,36,35,0.4)';
+  const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+  container.style.background = bgColor;
+
+  const data1 = [30,45,35,55,42,68,52,74,60,82,70,90];
+  const data2 = [55,40,60,38,65,45,72,50,78,55,85,62];
+  const w=210, h=140, padL=20, padR=10, padT=28, padB=22;
+  const chartW=w-padL-padR, chartH=h-padT-padB;
+  const maxV=100, minV=20;
+  const toX = (i) => padL + (i/(data1.length-1))*chartW;
+  const toY = (v) => padT + chartH - ((v-minV)/(maxV-minV))*chartH;
+
+  let grid='', line1='', area1='', line2='', area2='';
+  for (let g=0;g<4;g++) {
+    const gy = padT + (g/3)*chartH;
+    grid += `<line x1="${padL}" y1="${gy}" x2="${w-padR}" y2="${gy}" stroke="${gridColor}" stroke-width="1"/>`;
+  }
+  const pts1 = data1.map((v,i)=>`${toX(i)},${toY(v)}`).join(' ');
+  const pts2 = data2.map((v,i)=>`${toX(i)},${toY(v)}`).join(' ');
+  line1 = `<polyline points="${pts1}" fill="none" stroke="${colors[0]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  line2 = `<polyline points="${pts2}" fill="none" stroke="${colors[1]||colors[0]}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 2"/>`;
+  area1 = `<path d="M${toX(0)},${toY(data1[0])} ${data1.map((v,i)=>`L${toX(i)},${toY(v)}`).join(' ')} L${toX(data1.length-1)},${padT+chartH} L${padL},${padT+chartH}Z" fill="${colors[0]}" opacity="0.1"/>`;
+  area2 = `<path d="M${toX(0)},${toY(data2[0])} ${data2.map((v,i)=>`L${toX(i)},${toY(v)}`).join(' ')} L${toX(data2.length-1)},${padT+chartH} L${padL},${padT+chartH}Z" fill="${colors[1]||colors[0]}" opacity="0.07"/>`;
+
+  // Dots at last point
+  const lastX1=toX(data1.length-1), lastY1=toY(data1[data1.length-1]);
+  const lastX2=toX(data2.length-1), lastY2=toY(data2[data2.length-1]);
+
+  // X labels every 3
+  let xLabels='';
+  const months=['J','F','M','A','M','J','J','A','S','O','N','D'];
+  data1.forEach((_,i)=>{
+    if(i%3===0) xLabels+=`<text x="${toX(i)}" y="${h-6}" text-anchor="middle" fill="${textColor}" font-size="8" font-family="Segoe UI,sans-serif">${months[i]}</text>`;
+  });
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+      <rect width="${w}" height="${h}" fill="${bgColor}" rx="6"/>
+      <text x="${padL}" y="18" fill="${textColor}" font-size="9" font-family="Segoe UI,sans-serif" font-weight="600" letter-spacing="0.5">TREND ANALYSIS</text>
+      ${grid}
+      ${area1}${area2}
+      ${line1}${line2}
+      <circle cx="${lastX1}" cy="${lastY1}" r="4" fill="${colors[0]}" stroke="${bgColor}" stroke-width="2"/>
+      <circle cx="${lastX2}" cy="${lastY2}" r="4" fill="${colors[1]||colors[0]}" stroke="${bgColor}" stroke-width="2"/>
+      ${xLabels}
+      <!-- Legend -->
+      <rect x="${padL}" y="${padT-2}" width="8" height="3" fill="${colors[0]}" rx="1"/>
+      <text x="${padL+11}" y="${padT+2}" fill="${textColor}" font-size="8" font-family="Segoe UI,sans-serif">Series A</text>
+      <rect x="${padL+65}" y="${padT-2}" width="8" height="3" fill="${colors[1]||colors[0]}" rx="1" opacity="0.7"/>
+      <text x="${padL+76}" y="${padT+2}" fill="${textColor}" font-size="8" font-family="Segoe UI,sans-serif">Series B</text>
+    </svg>`;
+}
+
+function isColorDark(hex) {
+  if (!hex || hex.length < 4) return false;
+  hex = hex.replace('#','');
+  if (hex.length === 3) hex = hex.split('').map(c=>c+c).join('');
+  const r=parseInt(hex.slice(0,2),16), g=parseInt(hex.slice(2,4),16), b=parseInt(hex.slice(4,6),16);
+  const luminance = (0.299*r + 0.587*g + 0.114*b) / 255;
+  return luminance < 0.45;
+}
+
+// ─────────────────────────────── SCHEDULE UPDATE ─────────────────────────────
+function scheduleUpdate() {
+  if (state.updateTimer) clearTimeout(state.updateTimer);
+  state.updateTimer = setTimeout(() => {
+    const cfg = getThemeConfig();
+    updateJSONPanel(cfg);
+    updatePreview();
+  }, 120);
+}
+
+// ─────────────────────────────── COPY / DOWNLOAD ─────────────────────────────
+function copyJSON() {
+  const raw = window._currentThemeRaw;
+  if (!raw) return;
+  navigator.clipboard.writeText(raw).then(() => {
+    showToast('JSON copiado al portapapeles ✓', 'success');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = raw; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('JSON copiado ✓', 'success');
+  });
+}
+
+function downloadJSON() {
+  const raw = window._currentThemeRaw;
+  const name = (document.getElementById('themeName').value || 'powerbi-theme').toLowerCase().replace(/\s+/g,'-');
+  if (!raw) return;
+  const blob = new Blob([raw], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name + '.json';
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+  showToast('Descargando ' + name + '.json', 'success');
+}
+
+// ─────────────────────────────── TOAST ───────────────────────────────────────
+function showToast(msg, type='success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  toast.innerHTML = `<span class="toast-icon">${type==='success'?'✓':'✗'}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => {
+    toast.classList.add('out');
+    setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 300);
+  }, 2800);
+}
+
+// ─────────────────────────────── INIT ────────────────────────────────────────
+function initApp() {
+  renderPresets();
+  renderDataColors();
+
+  // Initial defaults (Corporate-like)
+  document.getElementById('themeName').value = 'Mi Tema Increíble';
+
+  // Trigger initial generation
+  const cfg = getThemeConfig();
+  updateJSONPanel(cfg);
+  updatePreview();
+
+  // Entrance animation for cards
+  document.querySelectorAll('.card').forEach((c, i) => {
+    c.style.opacity = '0';
+    c.style.transform = 'translateY(12px)';
+    setTimeout(() => {
+      c.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+      c.style.opacity = '1';
+      c.style.transform = 'translateY(0)';
+    }, 50 + i * 40);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+
+// ══════════════════════════ PBIP ANALYZER ════════════════════════════════════
+
+function initPbipAnalyzer() {
+  const dz   = document.getElementById('pbip-dropzone');
+  const inp  = document.getElementById('pbip-file-input');
+  if (!dz || !inp) return;
+
+  // Click to browse
+  dz.addEventListener('click', () => inp.click());
+  inp.addEventListener('change', () => { if (inp.files[0]) handlePbipFile(inp.files[0]); });
+
+  // Drag events
+  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', e => { if (!dz.contains(e.relatedTarget)) dz.classList.remove('drag-over'); });
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file) handlePbipFile(file);
+  });
+
+  // Also handle drops anywhere on the section when it's active
+  document.getElementById('section-pbip').addEventListener('dragover', e => e.preventDefault());
+}
+
+async function handlePbipFile(file) {
+  const dz      = document.getElementById('pbip-dropzone');
+  const loading = document.getElementById('pbip-loading');
+  const results = document.getElementById('pbip-results');
+
+  dz.style.display      = 'none';
+  loading.style.display = 'block';
+  results.style.display = 'none';
+
+  const fd = new FormData();
+  fd.append('file', file);
+
+  try {
+    const res  = await fetch('/api/analyze-pbip', { method: 'POST', body: fd });
+    const data = await res.json();
+    loading.style.display = 'none';
+    renderPbipResults(data, file.size);
+    results.style.display = 'block';
+  } catch (err) {
+    loading.style.display = 'none';
+    dz.style.display      = 'block';
+    showToast('Error al analizar el archivo: ' + err.message, 'error');
+  }
+}
+
+function clearPbip() {
+  document.getElementById('pbip-dropzone').style.display = 'block';
+  document.getElementById('pbip-results').style.display  = 'none';
+  document.getElementById('pbip-results').innerHTML      = '';
+  document.getElementById('pbip-file-input').value       = '';
+}
+
+function renderPbipResults(d, fileSize) {
+  const container = document.getElementById('pbip-results');
+  if (d.error) {
+    container.innerHTML = `<div class="sug-item warning" style="max-width:640px;margin:0 auto">
+      <span class="sug-icon">⚠</span>
+      <div><div class="sug-title">Error al procesar</div><div class="sug-detail">${d.error}</div></div></div>`;
+    return;
+  }
+
+  const stats  = d.stats || {};
+  const score  = d.optimization_score;
+  const scoreColor = score == null ? '#6366f1' : score >= 80 ? '#10b981' : score >= 50 ? '#fbbf24' : '#ef4444';
+  const scoreBadge = score == null ? '' : score >= 80 ? 'good' : score >= 50 ? 'ok' : 'bad';
+  const scoreLabel = score == null ? 'N/A' : score >= 80 ? 'Optimizado' : score >= 50 ? 'Mejorable' : 'Crítico';
+  const circ  = 2 * Math.PI * 44;
+  const dash  = score != null ? circ * (1 - score / 100) : circ;
+
+  // File bar
+  let html = `
+  <div class="pbip-file-bar">
+    <span class="pbip-file-icon">${d.type === 'pbix' ? '📦' : '📋'}</span>
+    <div>
+      <div class="pbip-file-name">${d.filename}</div>
+      <div style="font-size:11px;color:var(--text-muted)">${d.type.toUpperCase()} · ${(fileSize/1024).toFixed(1)} KB</div>
+    </div>
+    <span class="pbip-file-size"></span>
+    <button class="pbip-clear-btn" onclick="clearPbip()">✕ Nuevo archivo</button>
+  </div>`;
+
+  if (d.type === 'pbip') {
+    html += `<div class="sug-item info" style="max-width:100%;margin-bottom:20px">
+      <span class="sug-icon">ℹ</span>
+      <div><div class="sug-title">Archivo de proyecto .pbip</div>
+      <div class="sug-detail">Este archivo es solo el descriptor del proyecto. Sube el <strong>.pbix</strong> para análisis completo del modelo.</div>
+      </div></div>
+      <div style="font-size:13px;color:var(--text-muted);padding:8px 0">
+        <strong style="color:var(--text)">Versión:</strong> ${d.version} &nbsp;|&nbsp;
+        <strong style="color:var(--text)">Artefactos:</strong> ${(d.artifacts||[]).join(', ') || '—'}
+      </div>`;
+    container.innerHTML = html;
+    return;
+  }
+
+  // Score + stats row
+  html += `<div class="pbip-score-stats">
+    <div class="score-card">
+      <div class="score-title">Score de Optimización</div>
+      <div class="score-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle class="track" cx="50" cy="50" r="44"/>
+          <circle class="fill" cx="50" cy="50" r="44"
+            style="stroke:${scoreColor};stroke-dasharray:${circ};stroke-dashoffset:${dash}"
+            stroke-dasharray="${circ}" stroke-dashoffset="${circ}" id="score-fill-circle"/>
+        </svg>
+        <div class="label">
+          <div class="score-number" style="color:${scoreColor}">${score ?? '?'}</div>
+          <div class="score-slash">/100</div>
+        </div>
+      </div>
+      ${score != null ? `<span class="score-badge ${scoreBadge}">${scoreLabel}</span>` : ''}
+    </div>
+    <div class="stats-grid" style="align-content:start">
+      ${[
+        ['Tablas',      stats.tables,        '🗂'],
+        ['Medidas',     stats.measures,      '∑'],
+        ['Visuales',    stats.visuals,       '📊'],
+        ['Relaciones',  stats.relationships, '🔗'],
+        ['Páginas',     stats.pages,         '📄'],
+      ].map(([label, val, icon]) => `
+      <div class="stat-card">
+        <div class="stat-num">${val ?? 0}</div>
+        <div class="stat-label">${icon} ${label}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+
+  // Tables + Measures grid
+  html += `<div class="pbip-grid">`;
+
+  // Tables panel
+  const tables = d.tables || [];
+  html += `<div class="pbip-panel">
+    <div class="pbip-panel-title">Tablas <span class="cnt">${tables.length}</span></div>
+    ${tables.length === 0 ? '<div style="color:var(--text-muted);font-size:13px">Sin tablas detectadas</div>' :
+      tables.map(t => `
+      <div class="tbl-row">
+        <span class="tbl-name">${t.name}</span>
+        <span class="tbl-badge cols">${t.columns} cols</span>
+        ${t.measures_count ? `<span class="tbl-badge meas">${t.measures_count} medidas</span>` : ''}
+        ${t.calculated_columns ? `<span class="tbl-badge calc">⚠ ${t.calculated_columns} calc</span>` : ''}
+      </div>`).join('')}
+  </div>`;
+
+  // Measures panel
+  const measures = d.measures || [];
+  html += `<div class="pbip-panel">
+    <div class="pbip-panel-title">Medidas DAX <span class="cnt">${measures.length}</span></div>
+    <div style="max-height:320px;overflow-y:auto">
+    ${measures.length === 0 ? '<div style="color:var(--text-muted);font-size:13px">Sin medidas detectadas</div>' :
+      measures.slice(0, 30).map(m => `
+      <div class="measure-row">
+        <div class="measure-name">${m.name}</div>
+        <div class="measure-table">${m.table}</div>
+        <div class="measure-expr">${escHtml(m.expression)}</div>
+      </div>`).join('')}
+    ${measures.length > 30 ? `<div style="color:var(--text-muted);font-size:12px;padding:8px 0">... y ${measures.length-30} más</div>` : ''}
+    </div>
+  </div>`;
+
+  html += `</div>`; // end pbip-grid
+
+  // Visuals + Suggestions row
+  html += `<div class="pbip-grid">`;
+
+  // Visuals
+  const visuals = d.visuals || [];
+  html += `<div class="pbip-panel">
+    <div class="pbip-panel-title">Tipos de Visual <span class="cnt">${visuals.reduce((a,v)=>a+v.count,0)}</span></div>
+    <div class="visual-chips">
+    ${visuals.length === 0 ? '<span style="color:var(--text-muted);font-size:13px">Sin visuals detectados</span>' :
+      visuals.map(v => `<div class="visual-chip"><span class="vc">${v.count}</span>${v.type}</div>`).join('')}
+    </div>
+  </div>`;
+
+  // Suggestions
+  const sugs = d.suggestions || [];
+  const sugIcons = { warning: '⚠', info: 'ℹ', success: '✓' };
+  html += `<div class="pbip-panel">
+    <div class="pbip-panel-title">Sugerencias <span class="cnt">${sugs.length}</span></div>
+    <div class="suggestions-list">
+    ${sugs.map(s => `
+    <div class="sug-item ${s.type}">
+      <span class="sug-icon">${sugIcons[s.type]||'•'}</span>
+      <div><div class="sug-title">${s.title}</div><div class="sug-detail">${s.detail}</div></div>
+    </div>`).join('')}
+    </div>
+  </div>`;
+
+  html += `</div>`;
+  container.innerHTML = html;
+
+  // Animate score ring
+  if (score != null) {
+    const circle = document.getElementById('score-fill-circle');
+    if (circle) setTimeout(() => { circle.style.strokeDashoffset = dash; }, 100);
+  }
+}
+
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Advanced panel ────────────────────────────────────────────────────────────
+function toggleAdvanced() {
+  const body    = document.getElementById('advBody');
+  const chevron = document.getElementById('advChevron');
+  const open    = body.classList.toggle('open');
+  chevron.classList.toggle('open', open);
+}
+
+// ── Import Theme ──────────────────────────────────────────────────────────────
+function loadJsonFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('importJsonInput').value = e.target.result;
+    importTheme();
+    input.value = ''; // reset so same file can be re-loaded
+  };
+  reader.onerror = () => showToast('Error al leer el archivo', 'error');
+  reader.readAsText(file);
+}
+
+function importTheme() {
+  const raw = (document.getElementById('importJsonInput').value || '').trim();
+  if (!raw) return showToast('Pegá un JSON primero', 'error');
+  let theme;
+  try { theme = JSON.parse(raw); } catch(e) { return showToast('JSON inválido: ' + e.message, 'error'); }
+
+  if (theme.name) document.getElementById('themeName').value = theme.name;
+
+  if (Array.isArray(theme.dataColors) && theme.dataColors.length) {
+    state.dataColors = theme.dataColors.slice(0, 8);
+    while (state.dataColors.length < 8) state.dataColors.push('#cccccc');
+    renderDataColors();
+  }
+
+  const setColor = (id, previewId, val) => {
+    if (!val) return;
+    const el = document.getElementById(id);
+    const pr = document.getElementById(previewId);
+    if (el) { el.value = val; }
+    if (pr) { pr.style.background = val; }
+    const hexEl = document.getElementById(id + 'Hex');
+    if (hexEl) hexEl.value = val;
+  };
+
+  setColor('bgColor',      'bgPreview',      theme.background);
+  setColor('canvasColor',  'canvasPreview',  theme.canvasBackground || theme.background);
+  setColor('fgColor',      'fgPreview',      theme.foreground);
+  setColor('accentColor',  'accentPreview',  theme.tableAccent);
+  setColor('goodColor',    'goodPreview',    theme.good);
+  setColor('badColor',     'badPreview',     theme.bad);
+  setColor('neutralColor', 'neutralPreview', theme.neutral);
+  setColor('maxColor',     'maxPreview',     theme.maximum);
+  setColor('minColor',     'minPreview',     theme.minimum);
+  setColor('centerColor',  'centerPreview',  theme.center);
+  setColor('nullColor',    'nullPreview',    theme.null);
+
+  const tc = theme.textClasses || {};
+  if (tc.title?.fontFace) {
+    const sel = document.getElementById('fontFamily');
+    if (sel) [...sel.options].forEach(o => { if (o.value === tc.title.fontFace) sel.value = o.value; });
+  }
+  if (tc.title?.fontSize) {
+    const el = document.getElementById('titleSize');
+    if (el) { el.value = tc.title.fontSize; document.getElementById('titleSizeVal').textContent = tc.title.fontSize; }
+  }
+
+  scheduleUpdate();
+  document.getElementById('importJsonInput').value = '';
+  showToast('Tema importado correctamente ✓', 'success');
+}
+</script>
+</body>
+</html>
