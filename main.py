@@ -6,11 +6,9 @@ import zipfile
 from typing import Optional, List
 from fastapi import FastAPI, Request, UploadFile, File
 from fastapi.responses import HTMLResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-app = FastAPI(title="PowerBI Studio", version="1.0.0")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app = FastAPI(title="Prism — Power BI Theme Generator", version="1.0.0")
 templates = Jinja2Templates(directory="templates")
 
 # ─────────────────────────────────────────────────────────────────────────────
